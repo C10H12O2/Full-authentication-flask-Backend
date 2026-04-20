@@ -45,3 +45,18 @@ class CheckSession(Resource):
         if not user:
             return{"error": "User not found"}, 404
         return user_schema.dump(user), 200
+    
+class ExpenseList(Resource):
+    def get (self):
+        user_id = session.get('user_id')
+        if not user_id:
+            return{"error": "Not logged in"}, 401
+        page = request.args.get('page', 1, type=int)
+        per_page = request.args.get('per_page', 5, type=int)
+        expenses = Expenses.query.filter_by(user_id = user_id).paginate(page=page, per_page=per_page, error_out=False)
+        return {
+            "expenses": expenses_schema.dump(expenses.items),
+            "total": expenses.total,
+            "pages": expenses.pages,
+            "current_page": expenses.page
+        }, 200
