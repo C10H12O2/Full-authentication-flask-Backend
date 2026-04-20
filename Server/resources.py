@@ -35,3 +35,13 @@ class Logout(Resource):
     def post(self):
         session.pop('user_id', None)
         return {}, 204
+    
+class CheckSession(Resource):
+    def get(self):
+        user_id = session.get('user_id')
+        if not user_id:
+            return {"error": "Not logged in"}, 401
+        user = User.query.get(user_id)
+        if not user:
+            return{"error": "User not found"}, 404
+        return user_schema.dump(user), 200
