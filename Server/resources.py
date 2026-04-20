@@ -4,3 +4,21 @@ from models import db, User, Expenses
 from schemas import user_schema, expense_schema, expenses_schema
 from app import bcrypt
 
+class Register(Resource):
+    def post(self):
+        data = request.get_json()
+        try:
+            if User.query.filter_by(username = data['username']).first():
+                return {"error": "Username already exists"}, 400
+            if User.query.filter_by(email = data['email']).first():
+                return {"error": "Email already exists"}, 400
+            
+            password_hash = bcrypt.generate_password_hash(data['password']).decode('utf-8')
+            user = User(username = data['username'], email = data['email'], password = password_hash)
+            db.session.add(user)
+            db.session.commit()
+            session['user_id'] = user.id
+            return user_schema.dump(user), 201
+        except Exception as e:
+            return {"error": str(e)}, 400
+        
