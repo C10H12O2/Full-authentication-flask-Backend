@@ -60,3 +60,13 @@ class ExpenseList(Resource):
             "pages": expenses.pages,
             "current_page": expenses.page
         }, 200
+        
+    def post(self):
+        user_id = session.get('user_id')
+        if not user_id:
+            return {"error": "Not logged in"}, 401
+        validated_data = expense_schema.load(data)
+        expense = Expense(**validated_data, user_id = user_id)
+        db.session.add(expense)
+        db.session.commit()
+        return expense_schema.dump(expense), 201
