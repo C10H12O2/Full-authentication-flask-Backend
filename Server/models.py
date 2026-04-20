@@ -36,3 +36,27 @@ class Expenses(db.Model):
     title = db.Column(db.String, nullable=False)
     category = db.Column(db.String, nullable=False)
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    
+    user = db.relationship('User', back_populates='expenses')
+    
+    @validates('amount')
+    def validate_amount(self, key, value):
+        if value is None or value <= 0:
+            raise ValueError("Amount must be greater than zero.")
+        return value
+    
+    @validates('title')
+    def validate_title(self, key, value):
+        if not value or len(value.strip()) == 0:
+            raise ValueError("Title can't be empty.")
+        return value
+    
+    @validates('category')
+    def validate_category(self, key, value):
+        allowed = ['food', 'transport', 'entertainment', 'utilities', 'health', 'other']
+        if value.lower() not in allowed:
+            raise ValueError(f"Category must be one of the following: {', '.join(allowed)}")
+        return value.lower()
+    
+    def __repr__(self):
+        return f'<Expense {self.title} - Ksh{self.amount}>'
