@@ -30,3 +30,8 @@ class Login(Resource):
             return {"error": "Invalid username or password"}, 401
         session['user_id'] = user.id
         return user_schema.dump(user), 200
+    
+class Logout(Resource):
+    def post(self):
+        session.pop('user_id', None)
+        return {}, 204
