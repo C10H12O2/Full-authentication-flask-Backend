@@ -22,3 +22,11 @@ class Register(Resource):
         except Exception as e:
             return {"error": str(e)}, 400
         
+class Login(Resource):
+    def post(self):
+        data = request.get_json()
+        user = User.query.filter_by(username = data['username']).first()
+        if user or not bcrypt.check_password_hash(user.password, data['password']):
+            return {"error": "Invalid username or password"}, 401
+        session['user_id'] = user.id
+        return user_schema.dump(user), 200
